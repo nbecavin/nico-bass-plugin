@@ -75,6 +75,7 @@ Knob::Knob (juce::AudioProcessorValueTreeState& state, const juce::String& param
     slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 70, 16);
     slider.setPopupDisplayEnabled (false, false, nullptr);
+    slider.setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
     addAndMakeVisible (slider);
 
     label.setText (labelText.toUpperCase(), juce::dontSendNotification);
@@ -169,7 +170,7 @@ UndertowAudioProcessorEditor::UndertowAudioProcessorEditor (UndertowAudioProcess
     };
     refreshIrLabel();
 
-    setSize (1100, 380);
+    setSize (1200, 380);
     startTimerHz (30);
 }
 
@@ -287,19 +288,19 @@ void UndertowAudioProcessorEditor::resized()
     // Compressor
     {
         auto r = makeSection ("COMPRESSOR", 3 * knobW + 46, &compOn);
-        grMeter.setBounds (r.removeFromRight (18).withTrimmedBottom (20));
+        grMeter.setBounds (r.removeFromRight (26).withTrimmedBottom (20));
         placeGrid (r, { &compThresh, &compRatio, &compAttack, &compRelease, &compMakeup, &compMix }, 3);
     }
     // Boost
     {
-        auto r = makeSection ("BOOST", knobW + 24, &boostOn);
-        boost.setBounds (r.getX() + 2, r.getY(), knobW, knobH);
-        boostVoice.setBounds (r.getX() + 2, r.getY() + knobH + 30, knobW, 24);
+        auto r = makeSection ("BOOST", knobW + 50, &boostOn);
+        boost.setBounds (r.getX() + 15, r.getY(), knobW, knobH);
+        boostVoice.setBounds (r.getX() + 15, r.getY() + knobH + 30, knobW, 24);
     }
     // Drive
     {
-        auto r = makeSection ("DRIVE", knobW + 24, &driveOn);
-        placeGrid (r.withTrimmedLeft (2), { &drive, &blend }, 1);
+        auto r = makeSection ("DRIVE", knobW + 50, &driveOn);
+        placeGrid (r.withTrimmedLeft (15), { &drive, &blend }, 1);
     }
     // EQ
     {
@@ -319,8 +320,8 @@ void UndertowAudioProcessorEditor::resized()
     }
     // Output
     {
-        auto r = makeSection ("I/O", area.getWidth(), nullptr);
-        outMeter.setBounds (r.removeFromRight (18).withTrimmedBottom (20));
+        auto r = makeSection ("I/O", knobW + 46, nullptr);
+        outMeter.setBounds (r.removeFromRight (26).withTrimmedBottom (20));
         placeGrid (r, { &input, &level }, 1);
     }
 }

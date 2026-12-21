@@ -1,5 +1,7 @@
 # Undertow Bass
 
+![Interface](docs/undertow-ui.png)
+
 Plugin VST3 pour basse : préampli saturé façon « bass DI à lampe » (design original), compresseur, boost et chargeur d'IR de baffle. Fait pour Reaper sous Windows (fonctionne dans tout hôte VST3).
 
 ## Chaîne du signal
