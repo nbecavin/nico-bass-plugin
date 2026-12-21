@@ -32,16 +32,16 @@ Puis dans Reaper : *Options → Preferences → Plug-ins → VST → Re-scan*. L
 ## Compiler soi-même sous Windows
 
 Prérequis :
-- [Visual Studio 2022](https://visualstudio.microsoft.com/fr/vs/community/) (Community suffit) avec la charge de travail **Développement Desktop en C++**
+- [Visual Studio](https://visualstudio.microsoft.com/fr/vs/community/) 2022 ou plus récent (Community suffit) avec la charge de travail **Développement Desktop en C++**
 - [CMake](https://cmake.org/download/) 3.22 ou plus récent
 - Git
 
-Dans un terminal (« Developer PowerShell for VS 2022 ») :
+Dans un terminal (« Developer PowerShell for VS ») :
 
 ```powershell
 git clone https://github.com/nbecavin/nico-bass-plugin.git
 cd nico-bass-plugin
-cmake -B build -G "Visual Studio 17 2022" -A x64
+cmake -B build -A x64
 cmake --build build --config Release
 ```
 
