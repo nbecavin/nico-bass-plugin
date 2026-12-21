@@ -49,9 +49,31 @@ cmake --build build --config Release
 
 JUCE 8.0.10 est téléchargé automatiquement à la configuration. Pour utiliser une copie locale : `-DJUCE_DIR=C:\chemin\vers\JUCE`.
 
-Le résultat est dans `build\UndertowBass_artefacts\Release\VST3\Undertow Bass.vst3`. Copie-le dans `C:\Program Files\Common Files\VST3\` (droits administrateur), puis re-scan dans Reaper.
+Le résultat est dans `build\UndertowBass_artefacts\Release\VST3\Undertow Bass.vst3`, et il est **copié automatiquement** après chaque build dans le dossier VST3 utilisateur `%LOCALAPPDATA%\Programs\Common\VST3\` (pas besoin de droits administrateur). Voir la section suivante pour que Reaper le trouve.
 
 Une version **Standalone** (`.exe`) est aussi produite, pratique pour tester sans DAW.
+
+## Itérer dans Reaper
+
+### Une seule fois
+
+1. **Dossier VST3** : dans Reaper, *Options → Preferences → Plug-ins → VST*, ajoute `%LOCALAPPDATA%\Programs\Common\VST3` (par exemple `C:\Users\<toi>\AppData\Local\Programs\Common\VST3`) dans *VST plug-in paths*, puis *Re-scan*.
+   Autre dossier ? `cmake -B build -A x64 -DUNDERTOW_VST3_DIR="D:/MesPlugins/VST3"`. Pour désactiver la copie : `-DUNDERTOW_COPY_AFTER_BUILD=OFF`.
+2. **Déchargement des plugins** : sur la même page, coche *Allow complete unload of VST plug-ins*. Sans ça, Reaper garde la DLL chargée et la copie après build échoue tant que Reaper est ouvert.
+3. **Projet de test** : crée un projet Reaper avec une piste de basse en boucle (DI enregistrée) et Undertow Bass dessus. Sauve-le, par exemple `C:\dev\undertow-test.rpp`.
+4. **Debug Visual Studio** : reconfigure en indiquant Reaper et le projet de test :
+   ```powershell
+   cmake -B build -A x64 -DREAPER_EXE="C:/Program Files/REAPER (x64)/reaper.exe" -DREAPER_TEST_PROJECT="C:/dev/undertow-test.rpp"
+   ```
+   (`REAPER_EXE` vaut déjà ce chemin par défaut.) Ouvre `build\UndertowBass.sln` : la cible de démarrage est `UndertowBass_VST3`, et **F5** lance Reaper sur le projet de test avec le débogueur attaché. Les breakpoints dans `Source/` marchent directement (en config *Debug*).
+
+### La boucle
+
+- **Avec le débogueur (F5)** : modifie le code → ferme Reaper (ou Shift+F5) → F5. Visual Studio recompile, copie le `.vst3` et relance Reaper sur le projet de test.
+- **Sans fermer Reaper** : retire Undertow Bass de la piste (ou ferme le projet avec *File → Close project*), compile (`cmake --build build --config Release`), puis rouvre le projet ou remets le plugin. Grâce à *Allow complete unload*, la nouvelle DLL est chargée.
+- Si le build échoue sur la copie avec un message « fichier utilisé par un autre processus », c'est que Reaper tient encore le plugin : retire-le de toutes les pistes ou ferme Reaper.
+- Pas besoin de *Re-scan* à chaque fois. Seulement si tu changes le nom, les codes du plugin ou ajoutes/retires des paramètres et que Reaper affiche des choses bizarres.
+- Pour régler l'interface sans DAW, la version **Standalone** (`build\UndertowBass_artefacts\<Config>\Standalone\Undertow Bass.exe`) se lance en un clic.
 
 ## Point de départ conseillé
 
